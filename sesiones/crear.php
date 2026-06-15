@@ -67,11 +67,11 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
         <div class="tarjeta-form">
             <form method="POST">
+                <label>Nombre de la sesión</label>
+                <input type="text" name="descripcion" placeholder="Ej: Día de pierna, pecho y espalda..." required>
+
                 <label>Fecha del entrenamiento</label>
                 <input type="date" name="fecha" required>
-
-                <label>Descripción (opcional)</label>
-                <input type="text" name="descripcion" placeholder="Ej: Día de pierna, pecho y espalda...">
 
                 <button type="submit">Crear sesión</button>
             </form>

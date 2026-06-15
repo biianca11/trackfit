@@ -27,6 +27,23 @@ $consulta_ejercicios = "SELECT * FROM ejercicios WHERE sesion_id = '$sesion_id'"
 $resultado_ejercicios = mysqli_query($conexion, $consulta_ejercicios);
 
 $error = "";
+// Cuando el usuario elimina un ejercicio (llega por la URL, no por POST)
+if (isset($_GET['eliminar_ejercicio'])) {
+    $ejercicio_eliminar = $_GET['eliminar_ejercicio'];
+    $borrar = "DELETE FROM ejercicios WHERE id = '$ejercicio_eliminar' AND sesion_id = '$sesion_id'";
+    mysqli_query($conexion, $borrar);
+    header("Location: ver.php?id=$sesion_id");
+    exit();
+}
+
+// Cuando el usuario elimina una serie (llega por la URL)
+if (isset($_GET['eliminar_serie'])) {
+    $serie_eliminar = $_GET['eliminar_serie'];
+    $borrar = "DELETE FROM series WHERE id = '$serie_eliminar'";
+    mysqli_query($conexion, $borrar);
+    header("Location: ver.php?id=$sesion_id");
+    exit();
+}
 
 // Cuando el usuario añade un ejercicio
 if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['nombre_ejercicio'])) {
@@ -64,9 +81,13 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['ejercicio_id'])) {
             <img src="../img/logo.png" alt="logo" class="logo-nav">
             <span>TrackFit</span>
         </div>
-        <div class="nav-derecha">
-            <span>Hola, <?php echo $_SESSION['usuario_nombre']; ?> 👋</span>
-            <a href="../logout.php" class="btn-logout">Cerrar sesión</a>
+        <div class="nav-usuario">
+            <img src="../img/usuario.png" alt="usuario" class="icono-usuario">
+            <div class="menu-usuario">
+                <p class="menu-saludo">Hola, <?php echo $usuario_nombre; ?></p>
+                <a href="perfil.php" class="menu-opcion">Mi perfil</a>
+                <a href="logout.php" class="menu-opcion">Cerrar sesión</a>
+            </div>
         </div>
     </nav>
 
@@ -96,7 +117,12 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['ejercicio_id'])) {
         <?php else: ?>
             <?php while ($ejercicio = mysqli_fetch_assoc($resultado_ejercicios)): ?>
                 <div class="tarjeta-ejercicio">
-                    <h3><?php echo $ejercicio['nombre']; ?></h3>
+                    <div class="cabecera-ejercicio">
+                        <h3><?php echo $ejercicio['nombre']; ?></h3>
+                        <a href="#" class="btn-eliminar-icono" onclick="abrirModalEjercicio('ver.php?id=<?php echo $sesion_id; ?>&eliminar_ejercicio=<?php echo $ejercicio['id']; ?>')">
+                            <img src="../img/btn-eliminar.png" alt="Eliminar" class="icono-eliminar">
+                        </a>
+                    </div>
 
                     <!-- Series de este ejercicio -->
                     <?php
@@ -117,6 +143,11 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['ejercicio_id'])) {
                                     <td><?php echo $num_serie; ?></td>
                                     <td><?php echo $serie['repeticiones']; ?></td>
                                     <td><?php echo $serie['peso_kg']; ?> kg</td>
+                                    <td>
+                                        <a href="ver.php?id=<?php echo $sesion_id; ?>&eliminar_serie=<?php echo $serie['id']; ?>" class="btn-eliminar-serie"></a>
+                                            <img src="../img/basura.png" alt="Eliminar" class="icono-basura">
+                                        </a>
+                                    </td>
                                 </tr>
                                 <?php $num_serie++; ?>
                             <?php endwhile; ?>
@@ -135,5 +166,27 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['ejercicio_id'])) {
         <?php endif; ?>
     </div>
 
+<!-- Modal de confirmación para ejercicios -->
+<div id="modal-confirmar-ejercicio" class="modal-fondo">
+    <div class="modal-caja">
+        <h3>¿Eliminar ejercicio?</h3>
+        <p>Se eliminarán también todas sus series.</p>
+        <div class="modal-botones">
+            <button onclick="cerrarModalEjercicio()" class="btn-cancelar">Cancelar</button>
+            <a id="link-confirmar-ejercicio" href="#" class="btn-eliminar-modal">Eliminar</a>
+        </div>
+    </div>
+</div>
+
+<script>
+function abrirModalEjercicio(url) {
+    document.getElementById('modal-confirmar-ejercicio').style.display = 'flex';
+    document.getElementById('link-confirmar-ejercicio').href = url;
+}
+
+function cerrarModalEjercicio() {
+    document.getElementById('modal-confirmar-ejercicio').style.display = 'none';
+}
+</script>
 </body>
 </html>

@@ -7,6 +7,22 @@ if (isset($_SESSION['usuario_id'])) {
     exit();
 }
 
+// Si hay una cookie de "recordarme", iniciamos sesión automáticamente
+if (isset($_COOKIE['recordar_usuario']) && !isset($_SESSION['usuario_id'])) {
+    include 'config/db.php';
+    $usuario_id_cookie = $_COOKIE['recordar_usuario'];
+
+    $consulta = "SELECT * FROM usuarios WHERE id = '$usuario_id_cookie'";
+    $resultado = mysqli_query($conexion, $consulta);
+    $usuario = mysqli_fetch_assoc($resultado);
+
+    if ($usuario) {
+        $_SESSION['usuario_id'] = $usuario['id'];
+        $_SESSION['usuario_nombre'] = $usuario['nombre'];
+        header("Location: dashboard.php");
+        exit();
+    }
+}
 $error = ""; // Variable para guardar mensajes de error
 
 // Cuando el usuario envía el formulario
@@ -26,6 +42,11 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         // Guardamos sus datos en la sesión
         $_SESSION['usuario_id'] = $usuario['id'];
         $_SESSION['usuario_nombre'] = $usuario['nombre'];
+
+        // Si ha marcado "Recuérdame" creamos una cookie que dura 30 días
+        if (isset($_POST['recordarme'])) {
+            setcookie('recordar_usuario', $usuario['id'], time() + (30 * 24 * 60 * 60));
+        }
         header("Location: dashboard.php");
         exit();
     } else {
@@ -59,7 +80,13 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             <input type="email" name="email" placeholder="tu@email.com" required>
 
             <label>Contraseña</label>
+        
             <input type="password" name="password" placeholder="••••••••" required>
+
+            <div class="recordarme">
+                <input type="checkbox" name="recordarme" id="recordarme">
+                <label for="recordarme">Recuérdame</label>
+            </div>
 
             <button type="submit">Entrar</button>
         </form>
