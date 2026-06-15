@@ -48,9 +48,13 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             <img src="../img/logo.png" alt="logo" class="logo-nav">
             <span>TrackFit</span>
         </div>
-        <div class="nav-derecha">
-            <span>Hola, <?php echo $_SESSION['usuario_nombre']; ?> 👋</span>
-            <a href="../logout.php" class="btn-logout">Cerrar sesión</a>
+        <div class="nav-usuario">
+            <img src="../img/usuario.png" alt="usuario" class="icono-usuario">
+            <div class="menu-usuario">
+                <p class="menu-saludo">Hola, <?php echo $usuario_nombre; ?></p>
+                <a href="perfil.php" class="menu-opcion">Mi perfil</a>
+                <a href="logout.php" class="menu-opcion">Cerrar sesión</a>
+            </div>
         </div>
     </nav>
 
